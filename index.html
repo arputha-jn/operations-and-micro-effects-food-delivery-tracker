@@ -3,389 +3,212 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Food Delivery Tracker — Day 18</title>
+  <title>Task 1: Asynchronous Fetch — Food Delivery Tracker</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --error: #ef4444;
-      --radius: 12px;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: #0f172a;
+      color: #f8fafc;
       padding: 2rem;
-      line-height: 1.5;
-    }
-
-    .container {
       max-width: 960px;
       margin: 0 auto;
     }
-
-    header {
+    header, .pagination {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
       gap: 0.75rem;
+      margin-bottom: 1rem;
     }
-
-    /* Modular micro-interactions on buttons & inputs */
-    button, input {
+    input, button {
       font: inherit;
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    button { cursor: pointer; }
+    .status-bar {
+      background: #1e293b;
+      padding: 0.75rem 1rem;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: var(--surface);
-      color: var(--text);
-      padding: 0.55rem 0.95rem;
-      transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #cbd5e1;
     }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button:hover {
-      background: var(--surface-hover);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    button:active {
-      transform: translateY(1px) scale(0.98);
-    }
-
-    .metrics {
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius);
-      padding: 0.85rem 1.1rem;
-      margin-bottom: 1.25rem;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .metrics strong {
-      color: var(--accent);
-    }
-
-    /* Loading transition & skeleton shimmer */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1rem;
-      opacity: 1;
-      transition: opacity 260ms ease;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.85rem;
     }
-
-    .grid.is-loading {
-      opacity: 0.55;
-    }
-
     .card {
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius);
-      padding: 1rem;
-      transition: transform 220ms var(--ease-out), box-shadow 220ms ease, border-color 220ms ease;
-    }
-
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.55);
-    }
-
-    .card-title {
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-    }
-
-    .card-meta {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .skeleton {
-      height: 96px;
-      border-radius: var(--radius);
-      background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.04) 25%,
-        rgba(255, 255, 255, 0.12) 50%,
-        rgba(255, 255, 255, 0.04) 75%
-      );
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    /* Custom toast animation panel */
-    .toast-container {
-      position: fixed;
-      right: 1.25rem;
-      bottom: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      z-index: 50;
-    }
-
-    .toast {
-      background: var(--surface);
-      border-left: 4px solid var(--accent);
+      background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 8px;
-      padding: 0.75rem 1rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      transform: translateX(24px);
-      opacity: 0;
-      animation: toastIn 280ms var(--ease-out) forwards;
+      padding: 0.9rem;
     }
-
-    .toast.success { border-left-color: var(--success); }
-    .toast.error { border-left-color: var(--error); }
-
-    @keyframes toastIn {
-      to {
-        transform: translateX(0);
-        opacity: 1;
-      }
-    }
-
-    .pagination {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 1.5rem;
-      gap: 1rem;
-    }
+    .muted { color: #94a3b8; font-size: 0.85rem; }
+    .error { color: #f87171; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Food Delivery Tracker</h1>
-      <div class="controls">
-        <input id="searchInput" type="search" placeholder="Filter by rider, zone, or order..." aria-label="Filter deliveries" />
-        <button id="fetchApiBtn" type="button">Fetch External API</button>
-        <button id="load30kBtn" type="button">Load 30,000 Records</button>
-      </div>
-    </header>
-
-    <div class="metrics" id="metricsBar">
-      Ready. Records: <strong>0</strong> | Last operation time: <strong>0.00 ms</strong>
+  <header>
+    <h1>Food Delivery Tracker — Async Fetch</h1>
+    <div>
+      <input id="searchInput" type="search" placeholder="Search order or courier..." />
+      <button id="fetchBtn" type="button">Fetch Public API</button>
+      <button id="benchmarkBtn" type="button">Load 30,000 Records</button>
     </div>
+  </header>
 
-    <main id="cardsGrid" class="grid" aria-live="polite"></main>
+  <div id="statusBar" class="status-bar">Idle. Ready to fetch or benchmark.</div>
+  <main id="cardGrid" class="grid" aria-live="polite"></main>
 
-    <div class="pagination">
-      <button id="prevPageBtn" type="button">Previous</button>
-      <span id="pageInfo" class="card-meta">Page 1 of 1</span>
-      <button id="nextPageBtn" type="button">Next</button>
-    </div>
+  <div class="pagination">
+    <button id="prevBtn" type="button">Previous</button>
+    <span id="pageLabel" class="muted">Page 1 of 1</span>
+    <button id="nextBtn" type="button">Next</button>
   </div>
 
-  <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
-
   <script>
-    const PAGE_SIZE = 24;
-    let allRecords = [];
-    let filteredRecords = [];
+    const CONFIG = {
+      API_URL: "https://rickandmortyapi.com/api/character?page=1",
+      TIMEOUT_MS: 6000,
+      PAGE_SIZE: 24,
+      BENCHMARK_COUNT: 30000
+    };
+
+    let records = [];
+    let filtered = [];
     let currentPage = 1;
 
-    const cardsGrid = document.getElementById("cardsGrid");
-    const metricsBar = document.getElementById("metricsBar");
-    const toastContainer = document.getElementById("toastContainer");
+    const statusBar = document.getElementById("statusBar");
+    const cardGrid = document.getElementById("cardGrid");
+    const pageLabel = document.getElementById("pageLabel");
     const searchInput = document.getElementById("searchInput");
-    const pageInfo = document.getElementById("pageInfo");
 
-    function showToast(message, type = "info") {
-      const toast = document.createElement("div");
-      toast.className = `toast ${type}`;
-      toast.textContent = message;
-      toastContainer.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateX(24px)";
-        toast.style.transition = "all 220ms ease";
-        setTimeout(() => toast.remove(), 240);
-      }, 3000);
-    }
-
-    function updateMetrics(count, elapsedMs, label = "Operation") {
-      metricsBar.innerHTML =
-        `${label} complete. Records: <strong>${count.toLocaleString()}</strong> | ` +
-        `Elapsed time: <strong>${elapsedMs.toFixed(2)} ms</strong>`;
-    }
-
-    function renderSkeletons(count = 6) {
-      cardsGrid.classList.add("is-loading");
-      cardsGrid.innerHTML = Array.from({ length: count }, () => `<div class="skeleton"></div>`).join("");
-    }
-
-    function renderPage() {
-      const startPerf = performance.now();
-      const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
-      currentPage = Math.min(Math.max(1, currentPage), totalPages);
-
-      const start = (currentPage - 1) * PAGE_SIZE;
-      const slice = filteredRecords.slice(start, start + PAGE_SIZE);
-
-      cardsGrid.classList.remove("is-loading");
-      if (slice.length === 0) {
-        cardsGrid.innerHTML = `<p class="card-meta">No delivery records match your filter.</p>`;
-      } else {
-        cardsGrid.innerHTML = slice
-          .map(
-            (item) => `
-              <article class="card">
-                <div class="card-title">${escapeHtml(item.title)}</div>
-                <div class="card-meta">Zone/Status: ${escapeHtml(item.meta)}</div>
-                <div class="card-meta">ETA: ${escapeHtml(item.eta)}</div>
-              </article>
-            `
-          )
-          .join("");
-      }
-
-      pageInfo.textContent = `Page ${currentPage} of ${totalPages} (${filteredRecords.length.toLocaleString()} shown)`;
-      const renderMs = performance.now() - startPerf;
-      if (filteredRecords.length > 0) {
-        console.info(`Rendered page ${currentPage} in ${renderMs.toFixed(2)} ms`);
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
+    function escapeHtml(value) {
+      return String(value ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
     }
 
-    async function fetchExternalDeliveries() {
-      renderSkeletons(6);
+    function render() {
       const t0 = performance.now();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / CONFIG.PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+
+      const start = (currentPage - 1) * CONFIG.PAGE_SIZE;
+      const slice = filtered.slice(start, start + CONFIG.PAGE_SIZE);
+
+      cardGrid.innerHTML = slice.length
+        ? slice
+            .map(
+              (item) => `
+              <article class="card">
+                <strong>${escapeHtml(item.orderTitle)}</strong>
+                <p class="muted">Zone: ${escapeHtml(item.zone)}</p>
+                <p class="muted">Status: ${escapeHtml(item.status)} | ETA: ${escapeHtml(item.eta)}</p>
+              </article>`
+            )
+            .join("")
+        : `<p class="muted">No matching delivery records found.</p>`;
+
+      pageLabel.textContent = `Page ${currentPage} of ${totalPages} (${filtered.length.toLocaleString()} records)`;
+      const renderMs = performance.now() - t0;
+      console.info(`DOM slice render time: ${renderMs.toFixed(2)} ms`);
+    }
+
+    async function fetchExternalOrders() {
+      statusBar.textContent = "Fetching external API data...";
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 6000);
+      const timer = setTimeout(() => controller.abort(), CONFIG.TIMEOUT_MS);
+      const t0 = performance.now();
 
       try {
-        // Example public API (Rick and Morty characters mapped as delivery couriers/routes)
-        const res = await fetch("https://rickandmortyapi.com/api/character?page=1", {
-          signal: controller.signal
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const response = await fetch(CONFIG.API_URL, { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
 
-        allRecords = (data.results || []).map((char, idx) => ({
-          id: char.id,
-          title: `Order #${1000 + idx} — ${char.name}`,
-          meta: `${char.status} • ${char.origin?.name || "Unknown Zone"}`,
-          eta: `${15 + (idx % 25)} mins`
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload.results)) {
+          throw new Error("Invalid API payload format");
+        }
+
+        records = payload.results.map((entry, index) => ({
+          id: entry.id ?? index + 1,
+          orderTitle: `Order #${2000 + index} — ${entry.name || "Courier"}`,
+          zone: entry.origin?.name || "Central Hub",
+          status: entry.status === "Alive" ? "En Route" : "Delayed",
+          eta: `${12 + (index % 25)} mins`
         }));
 
-        filteredRecords = [...allRecords];
+        filtered = records;
         currentPage = 1;
         const elapsed = performance.now() - t0;
-        updateMetrics(allRecords.length, elapsed, "API Fetch");
-        renderPage();
-        showToast(`Loaded ${allRecords.length} records from API (${elapsed.toFixed(1)} ms)`, "success");
+        statusBar.textContent = `Fetched ${records.length} API records in ${elapsed.toFixed(2)} ms.`;
+        render();
       } catch (err) {
         const elapsed = performance.now() - t0;
-        cardsGrid.classList.remove("is-loading");
-        cardsGrid.innerHTML = "";
-        updateMetrics(0, elapsed, "Failed API Fetch");
-        showToast(`API fetch failed: ${err.message}`, "error");
+        statusBar.innerHTML = `<span class="error">Fetch failed after ${elapsed.toFixed(2)} ms: ${escapeHtml(err.message)}</span>`;
       } finally {
-        clearTimeout(timeout);
+        clearTimeout(timer);
       }
     }
 
-    function generate30kRecords() {
-      renderSkeletons(6);
-      requestAnimationFrame(() => {
-        const t0 = performance.now();
-        const total = 30000;
-        const generated = new Array(total);
+    function run30kBenchmark() {
+      const t0 = performance.now();
+      const batch = new Array(CONFIG.BENCHMARK_COUNT);
 
-        for (let i = 0; i < total; i++) {
-          generated[i] = {
-            id: i + 1,
-            title: `Delivery #${i + 1} — Courier ${1 + (i % 450)}`,
-            meta: i % 3 === 0 ? "Out for Delivery" : i % 3 === 1 ? "Preparing" : "Delivered",
-            eta: `${10 + (i % 35)} mins`
-          };
-        }
+      for (let i = 0; i < CONFIG.BENCHMARK_COUNT; i++) {
+        batch[i] = {
+          id: i + 1,
+          orderTitle: `Order #${i + 1} — Courier ${(i % 500) + 1}`,
+          zone: `Sector ${(i % 20) + 1}`,
+          status: i % 3 === 0 ? "Delivered" : i % 3 === 1 ? "Out for Delivery" : "Preparing",
+          eta: `${10 + (i % 30)} mins`
+        };
+      }
 
-        allRecords = generated;
-        filteredRecords = allRecords;
-        currentPage = 1;
-        const elapsed = performance.now() - t0;
+      records = batch;
+      filtered = records;
+      currentPage = 1;
+      const elapsed = performance.now() - t0;
 
-        updateMetrics(allRecords.length, elapsed, "30k Generation");
-        renderPage();
-        showToast(`Processed 30,000 records in ${elapsed.toFixed(2)} ms`, "success");
-      });
+      statusBar.textContent = `Processed ${records.length.toLocaleString()} records in ${elapsed.toFixed(2)} ms.`;
+      render();
     }
 
     searchInput.addEventListener("input", (e) => {
-      const q = e.target.value.trim().toLowerCase();
+      const query = e.target.value.trim().toLowerCase();
       const t0 = performance.now();
-      filteredRecords = q
-        ? allRecords.filter(
+
+      filtered = query
+        ? records.filter(
             (r) =>
-              r.title.toLowerCase().includes(q) ||
-              r.meta.toLowerCase().includes(q) ||
-              r.eta.toLowerCase().includes(q)
+              r.orderTitle.toLowerCase().includes(query) ||
+              r.zone.toLowerCase().includes(query) ||
+              r.status.toLowerCase().includes(query)
           )
-        : allRecords;
+        : records;
+
       currentPage = 1;
       const elapsed = performance.now() - t0;
-      updateMetrics(filteredRecords.length, elapsed, "Filter");
-      renderPage();
+      statusBar.textContent = `Filtered ${filtered.length.toLocaleString()} of ${records.length.toLocaleString()} records in ${elapsed.toFixed(2)} ms.`;
+      render();
     });
 
-    document.getElementById("fetchApiBtn").addEventListener("click", fetchExternalDeliveries);
-    document.getElementById("load30kBtn").addEventListener("click", generate30kRecords);
-    document.getElementById("prevPageBtn").addEventListener("click", () => {
-      currentPage -= 1;
-      renderPage();
-    });
-    document.getElementById("nextPageBtn").addEventListener("click", () => {
-      currentPage += 1;
-      renderPage();
-    });
+    document.getElementById("fetchBtn").addEventListener("click", fetchExternalOrders);
+    document.getElementById("benchmarkBtn").addEventListener("click", run30kBenchmark);
+    document.getElementById("prevBtn").addEventListener("click", () => { currentPage--; render(); });
+    document.getElementById("nextBtn").addEventListener("click", () => { currentPage++; render(); });
 
-    // Initial load
-    generate30kRecords();
+    run30kBenchmark();
   </script>
 </body>
 </html>
