@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 2: CSS Micro-effects — Food Delivery Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-elevated: #1b2640;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header, .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+
+    /* Modular Button Micro-interactions */
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition:
+        transform 180ms var(--ease-spring),
+        background-color 200ms ease,
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -8px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .metrics {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Loading Transition & Skeleton Shimmer */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+      transition: opacity 260ms ease, transform 260ms var(--ease-spring);
+    }
+
+    .grid.loading {
+      opacity: 0.7;
+      transform: scale(0.995);
+    }
+
+    .skeleton-card {
+      height: 112px;
+      border-radius: 12px;
+      background: linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0.04) 25%,
+        rgba(255, 255, 255, 0.12) 50%,
+        rgba(255, 255, 255, 0.04) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.25s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Card Micro-interactions & Stagger Reveal */
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1rem;
+      animation: cardEnter 320ms var(--ease-spring) backwards;
+      transition:
+        transform 220ms var(--ease-spring),
+        border-color 220ms ease,
+        box-shadow 220ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Live Status Dot Micro-effect */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-top: 0.5rem;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+      animation: pulse 1.8s infinite;
+    }
+
+    .dot.preparing {
+      background: var(--warning);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+      70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    /* Custom Toast Animation Panel */
+    .toast-panel {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      z-index: 100;
+      max-width: 320px;
+    }
+
+    .toast {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      animation: toastSlideIn 300ms var(--ease-spring) forwards;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+
+    .toast.closing {
+      animation: toastSlideOut 240ms ease forwards;
+    }
+
+    .toast-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 100%;
+      background: currentColor;
+      opacity: 0.35;
+      transform-origin: left;
+      animation: shrink 3s linear forwards;
+    }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(28px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes toastSlideOut {
+      to { opacity: 0; transform: translateX(28px) scale(0.96); }
+    }
+
+    @keyframes shrink {
+      to { transform: scaleX(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Food Delivery Tracker — Micro-effects</h1>
+    <div class="actions">
+      <button class="btn" id="simulateLoadBtn" type="button">Simulate Loading State</button>
+      <button class="btn" id="load30kBtn" type="button">Load 30,000 Records</button>
+      <button class="btn" id="toastDemoBtn" type="button">Trigger Status Toast</button>
+    </div>
+  </header>
+
+  <div id="metrics" class="metrics">Ready.</div>
+  <main id="grid" class="grid"></main>
+
+  <div class="pagination">
+    <button class="btn" id="prevBtn" type="button">Previous</button>
+    <span id="pageText" style="color: var(--muted); font-size: 0.9rem;">Page 1 of 1</span>
+    <button class="btn" id="nextBtn" type="button">Next</button>
+  </div>
+
+  <aside id="toastPanel" class="toast-panel" aria-live="polite"></aside>
+
+  <script>
+    const PAGE_SIZE = 12;
+    let records = [];
+    let page = 1;
+
+    const grid = document.getElementById("grid");
+    const metrics = document.getElementById("metrics");
+    const pageText = document.getElementById("pageText");
+    const toastPanel = document.getElementById("toastPanel");
+
+    function pushToast(text, variant = "info") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${variant}`;
+      toast.innerHTML = `<div>${text}</div><div class="toast-progress"></div>`;
+      toastPanel.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add("closing");
+        toast.addEventListener("animationend", () => toast.remove(), { once: true });
+      }, 3000);
+    }
+
+    function showSkeletons(count = 6) {
+      grid.classList.add("loading");
+      grid.innerHTML = Array.from({ length: count }, () => `<div class="skeleton-card"></div>`).join("");
+    }
+
+    function renderCards() {
+      const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+      page = Math.min(Math.max(1, page), totalPages);
+      const slice = records.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+      grid.classList.remove("loading");
+      grid.innerHTML = slice
+        .map(
+          (item, i) => `
+          <article class="card" style="animation-delay: ${i * 25}ms">
+            <strong>${item.title}</strong>
+            <div style="color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem;">
+              ${item.restaurant} • ETA ${item.eta}
+            </div>
+            <div class="badge">
+              <span class="dot ${item.live ? "" : "preparing"}"></span>
+              <span>${item.status}</span>
+            </div>
+          </article>`
+        )
+        .join("");
+
+      pageText.textContent = `Page ${page} of ${totalPages}`;
+    }
+
+    function load30kWithTransitions() {
+      showSkeletons(6);
+      requestAnimationFrame(() => {
+        const t0 = performance.now();
+        const total = 30000;
+        const list = new Array(total);
+
+        for (let i = 0; i < total; i++) {
+          const live = i % 2 === 0;
+          list[i] = {
+            title: `Order #${i + 1}`,
+            restaurant: `Kitchen ${(i % 80) + 1}`,
+            eta: `${10 + (i % 30)}m`,
+            live,
+            status: live ? "Out for Delivery" : "Preparing"
+          };
+        }
+
+        records = list;
+        page = 1;
+        const elapsed = performance.now() - t0;
+        metrics.textContent = `Rendered slice of ${records.length.toLocaleString()} records (processed in ${elapsed.toFixed(2)} ms).`;
+        renderCards();
+        pushToast(`30,000 records ready (${elapsed.toFixed(2)} ms)`, "success");
+      });
+    }
+
+    document.getElementById("simulateLoadBtn").addEventListener("click", () => {
+      showSkeletons(6);
+      setTimeout(() => {
+        renderCards();
+        pushToast("Feed refreshed with smooth transition", "info");
+      }, 650);
+    });
+
+    document.getElementById("load30kBtn").addEventListener("click", load30kWithTransitions);
+    document.getElementById("toastDemoBtn").addEventListener("click", () => {
+      pushToast("Rider arrived at pickup point", "success");
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => { page--; renderCards(); });
+    document.getElementById("nextBtn").addEventListener("click", () => { page++; renderCards(); });
+
+    load30kWithTransitions();
+  </script>
+</body>
+</html>
